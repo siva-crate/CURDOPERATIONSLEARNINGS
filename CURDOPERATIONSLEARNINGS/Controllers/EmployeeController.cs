@@ -18,16 +18,15 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetAllEmployees()
+        public ActionResult<IEnumerable<EmployeeResponseDto>> GetAllEmployees()
         {
             var employees= _service.GetEmployees();
             
             return Ok(employees);
         }
 
-        [HttpGet]
-        [Route("{id:int}")]
-        public IActionResult getEmployeeById(int id)
+        [HttpGet("{id:int")]
+        public ActionResult<EmployeeResponseDto> GetEmployeeById(int id)
         {
             var employee=_service.GetEmployeeById(id);
 
@@ -39,7 +38,7 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
         }
 
         [HttpPost]
-        public IActionResult AddEmployee([FromBody]  AddEmployeeDto addEmployeeDto)
+        public ActionResult<EmployeeResponseDto> AddEmployee([FromBody]  AddEmployeeDto addEmployeeDto)
         {
             
            var employee= _service.AddEmployee(addEmployeeDto);
@@ -48,9 +47,8 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
 
         }
 
-        [HttpPut]
-        [Route("{id:int}")]
-        public IActionResult updateEmployee([FromBody]  UpdateEmployeeDto updateEmployeeDto, int id)
+        [HttpPut("{id:int")]
+        public ActionResult<EmployeeResponseDto> updateEmployee([FromBody]  UpdateEmployeeDto updateEmployeeDto, int id)
         {
            
             var employee = _service.UpdateEmployee(updateEmployeeDto,id);
@@ -62,8 +60,7 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
         }
 
 
-        [HttpDelete]
-        [Route("{id:int}")]
+        [HttpDelete("{id:int")]
         public IActionResult DeleteEmployee(int id)
         {
             var isDeleted =_service.DeleteEmployee(id);
