@@ -5,13 +5,13 @@ namespace CURDOPERATIONSLEARNINGS.Services.ServiceInterfaces
 {
     public interface IEmployeeService
     {
-        public List<Employee> GetEmployees();
+        public IEnumerable<EmployeeResponseDto> GetEmployees();
 
-        public Employee? GetEmployeeById(int id);
+        public EmployeeResponseDto? GetEmployeeById(int id);
 
-        public Employee AddEmployee(AddEmployeeDto employeeDto);
+        public EmployeeResponseDto AddEmployee(AddEmployeeDto employeeDto);
 
-        public Employee? UpdateEmployee(UpdateEmployeeDto employeeDto,int id);
+        public EmployeeResponseDto? UpdateEmployee(UpdateEmployeeDto employeeDto,int id);
 
         public bool DeleteEmployee(int id);
     }

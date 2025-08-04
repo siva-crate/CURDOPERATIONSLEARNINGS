@@ -8,7 +8,7 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class EmployeeController : Controller
+    public class EmployeeController : Controller    
     {
         
         private readonly IEmployeeService _service;
@@ -21,6 +21,7 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
         public IActionResult GetAllEmployees()
         {
             var employees= _service.GetEmployees();
+            
             return Ok(employees);
         }
 
@@ -38,7 +39,7 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
         }
 
         [HttpPost]
-        public IActionResult AddEmployee(AddEmployeeDto addEmployeeDto)
+        public IActionResult AddEmployee([FromBody]  AddEmployeeDto addEmployeeDto)
         {
             
            var employee= _service.AddEmployee(addEmployeeDto);
@@ -49,7 +50,7 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
 
         [HttpPut]
         [Route("{id:int}")]
-        public IActionResult updateEmployee(UpdateEmployeeDto updateEmployeeDto, int id)
+        public IActionResult updateEmployee([FromBody]  UpdateEmployeeDto updateEmployeeDto, int id)
         {
            
             var employee = _service.UpdateEmployee(updateEmployeeDto,id);

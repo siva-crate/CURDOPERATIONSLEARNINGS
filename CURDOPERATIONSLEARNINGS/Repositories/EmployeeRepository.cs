@@ -43,7 +43,7 @@ namespace CURDOPERATIONSLEARNINGS.Repositories
             return null;
         }
 
-        public List<Employee> GetEmployees()
+        public IEnumerable<Employee> GetEmployees()
         {
            var employees = _context.Employees.ToList();
             return employees;
@@ -60,9 +60,9 @@ namespace CURDOPERATIONSLEARNINGS.Repositories
                 employee.Salary=updateEmployee.Salary;
                 employee.DepartmentName=updateEmployee.DepartmentName;
 
-                 var updatedEmployee=_context.Employees.Update(employee);
+                 //var updatedEmployee=_context.Employees.Update(employee); ( no need )
                 _context.SaveChanges();
-                return updatedEmployee.Entity;
+                return employee;
             }
             return null;
         }

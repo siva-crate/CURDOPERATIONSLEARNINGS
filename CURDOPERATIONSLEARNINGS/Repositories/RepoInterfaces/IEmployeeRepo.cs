@@ -5,7 +5,8 @@ namespace CURDOPERATIONSLEARNINGS.Repositories.RepoInterfaces
 {
     public interface IEmployeeRepo
     {
-        public List<Employee> GetEmployees();
+        // use IEnumerable for readonly instead of List
+        public IEnumerable<Employee> GetEmployees();
 
         public Employee? GetEmployeeById(int employeeId);
 

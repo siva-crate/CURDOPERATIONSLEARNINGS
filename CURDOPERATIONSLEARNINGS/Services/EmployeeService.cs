@@ -2,6 +2,7 @@
 using CURDOPERATIONSLEARNINGS.Models.Entities;
 using CURDOPERATIONSLEARNINGS.Repositories.RepoInterfaces;
 using CURDOPERATIONSLEARNINGS.Services.ServiceInterfaces;
+using CURDOPERATIONSLEARNINGS.Utils.Mappers;
 
 namespace CURDOPERATIONSLEARNINGS.Services
 {
@@ -13,18 +14,15 @@ namespace CURDOPERATIONSLEARNINGS.Services
             this._repo=repo;
         }
 
-        public Employee AddEmployee(AddEmployeeDto employeeDto)
+        public EmployeeResponseDto AddEmployee(AddEmployeeDto employeeDto)
         {
-            var employee = new Employee 
-            { Email = employeeDto.Email ,
-              Name = employeeDto.Name ,
-             DepartmentName = employeeDto.DepartmentName ,
-             Phone = employeeDto.Phone ,
-             Salary = employeeDto.Salary 
-            
-            };
+            var employee = EmployeeMapper.ToEntity(employeeDto);
 
-            return _repo.CreateEmployee(employee);
+            var emp_resp = _repo.CreateEmployee(employee);
+
+            var emp_resp_dto =EmployeeMapper.ToDto(emp_resp);
+
+            return emp_resp_dto;
 
 
         }
@@ -34,30 +32,45 @@ namespace CURDOPERATIONSLEARNINGS.Services
             return _repo.DeleteEmployeeById(id);
         }
 
-        public Employee? GetEmployeeById(int id)
+        public EmployeeResponseDto? GetEmployeeById(int id)
         {
-            return _repo.GetEmployeeById(id);
+            var employee = _repo.GetEmployeeById(id);
+            var emp_dto = EmployeeMapper.ToDto(employee);
+            return emp_dto;
         }
 
-        public List<Employee> GetEmployees()
+        public IEnumerable<EmployeeResponseDto> GetEmployees()
         {
-           return _repo.GetEmployees();
+            List<EmployeeResponseDto> employees = new List<EmployeeResponseDto>();
+
+            var employees_resp = _repo.GetEmployees();
+
+            if (employees_resp == null || employees_resp.Count() ==0 ) {
+                Console.WriteLine("ENTERED");
+                return new List<EmployeeResponseDto>();
+            }
+           //foreach (var emp in employees_resp)
+           // {
+           //     employees.Add(EmployeeMapper.ToDto(emp));
+           // }
+           return employees_resp.Select(EmployeeMapper.ToDto).ToList();
+            
+
         }
 
-        public Employee? UpdateEmployee(UpdateEmployeeDto employeeDto, int id)
+        public EmployeeResponseDto? UpdateEmployee(UpdateEmployeeDto employeeDto, int id)
         {
-            var employee = new Employee
+            var employee = EmployeeMapper.ToEntity(employeeDto);
+
+            var emp_resp = _repo.UpdateEmployee(employee, id);
+
+            if (emp_resp != null)
             {
-                
-                Email = employeeDto.Email,
-                Name = employeeDto.Name,
-                DepartmentName = employeeDto.DepartmentName,
-                Phone = employeeDto.Phone,
-                Salary = employeeDto.Salary
+                var emp_resp_dto = EmployeeMapper.ToDto(emp_resp);
+                return emp_resp_dto;
+            }
 
-            };
-
-            return _repo.UpdateEmployee(employee,id);
+            return null;
         }
     }
 }
