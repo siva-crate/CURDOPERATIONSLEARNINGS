@@ -3,6 +3,7 @@ using CURDOPERATIONSLEARNINGS.Models.Entities;
 using CURDOPERATIONSLEARNINGS.Repositories.RepoInterfaces;
 using CURDOPERATIONSLEARNINGS.Services.ServiceInterfaces;
 using CURDOPERATIONSLEARNINGS.Utils.Mappers;
+using System.Threading.Tasks;
 
 namespace CURDOPERATIONSLEARNINGS.Services
 {
@@ -14,62 +15,56 @@ namespace CURDOPERATIONSLEARNINGS.Services
             this._repo=repo;
         }
 
-        public EmployeeResponseDto AddEmployee(AddEmployeeDto employeeDto)
+        public async Task<EmployeeResponseDto> AddEmployeeAsync(AddEmployeeDto employeeDto)
         {
             var employee = EmployeeMapper.ToEntity(employeeDto);
-
-            var emp_resp = _repo.CreateEmployee(employee);
-
-            var emp_resp_dto =EmployeeMapper.ToDto(emp_resp);
-
+            var emp_resp = await _repo.CreateEmployeeAsync(employee);
+            var emp_resp_dto = EmployeeMapper.ToDto(emp_resp);
             return emp_resp_dto;
-
-
         }
 
-        public bool DeleteEmployee(int id)
+        public async Task<bool> DeleteEmployeeAsync(int id)
         {
-            return _repo.DeleteEmployeeById(id);
+            return await _repo.DeleteEmployeeByIdAsync(id);
         }
 
-        public EmployeeResponseDto? GetEmployeeById(int id)
+        public async Task<EmployeeResponseDto?> GetEmployeeByIdAsync(int id)
         {
-            var employee = _repo.GetEmployeeById(id);
+            var employee = await _repo.GetEmployeeByIdAsync(id);
             var emp_dto = EmployeeMapper.ToDto(employee);
             return emp_dto;
         }
 
-        public IEnumerable<EmployeeResponseDto> GetEmployees()
+        public async Task<IEnumerable<EmployeeResponseDto>> GetEmployeesAsync()
         {
-            List<EmployeeResponseDto> employees = new List<EmployeeResponseDto>();
-
-            var employees_resp = _repo.GetEmployees();
-
-            if (employees_resp == null || employees_resp.Count() ==0 ) {
-                Console.WriteLine("ENTERED");
+            var employees_resp = await _repo.GetEmployeesAsync();
+            if (employees_resp == null || !employees_resp.Any()) {
                 return new List<EmployeeResponseDto>();
             }
-           //foreach (var emp in employees_resp)
-           // {
-           //     employees.Add(EmployeeMapper.ToDto(emp));
-           // }
-           return employees_resp.Select(EmployeeMapper.ToDto).ToList();
-            
-
+            return employees_resp.Select(EmployeeMapper.ToDto).ToList();
         }
 
-        public EmployeeResponseDto? UpdateEmployee(UpdateEmployeeDto employeeDto, int id)
+        public async Task<List<EmployeeResponseDto>> GetEmployeesByName(string Name)
+        {
+            var employees_resp = await _repo.GetEmployeesByName(Name);
+            return employees_resp.Select(EmployeeMapper.ToDto).ToList();
+        }
+
+        public async Task<IEnumerable<EmployeeResponseDto>> SearchEmployeesAsync(string? name, string? departmentName, string? email, string? phone, decimal? salary)
+        {
+            var employees = await _repo.SearchEmployeesAsync(name, departmentName, email, phone, salary);
+            return employees.Select(EmployeeMapper.ToDto).ToList();
+        }
+
+        public async Task<EmployeeResponseDto?> UpdateEmployeeAsync(UpdateEmployeeDto employeeDto, int id)
         {
             var employee = EmployeeMapper.ToEntity(employeeDto);
-
-            var emp_resp = _repo.UpdateEmployee(employee, id);
-
+            var emp_resp = await _repo.UpdateEmployeeAsync(employee, id);
             if (emp_resp != null)
             {
                 var emp_resp_dto = EmployeeMapper.ToDto(emp_resp);
                 return emp_resp_dto;
             }
-
             return null;
         }
     }

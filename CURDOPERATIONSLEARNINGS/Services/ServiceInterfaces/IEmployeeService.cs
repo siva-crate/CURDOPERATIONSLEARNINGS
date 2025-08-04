@@ -1,18 +1,23 @@
 ﻿using CURDOPERATIONSLEARNINGS.Models.DTOs;
 using CURDOPERATIONSLEARNINGS.Models.Entities;
+using System.Threading.Tasks;
 
 namespace CURDOPERATIONSLEARNINGS.Services.ServiceInterfaces
 {
     public interface IEmployeeService
     {
-        public IEnumerable<EmployeeResponseDto> GetEmployees();
+        Task<IEnumerable<EmployeeResponseDto>> GetEmployeesAsync();
 
-        public EmployeeResponseDto? GetEmployeeById(int id);
+        Task<EmployeeResponseDto?> GetEmployeeByIdAsync(int id);
 
-        public EmployeeResponseDto AddEmployee(AddEmployeeDto employeeDto);
+        Task<EmployeeResponseDto> AddEmployeeAsync(AddEmployeeDto employeeDto);
 
-        public EmployeeResponseDto? UpdateEmployee(UpdateEmployeeDto employeeDto,int id);
+        Task<EmployeeResponseDto?> UpdateEmployeeAsync(UpdateEmployeeDto employeeDto, int id);
 
-        public bool DeleteEmployee(int id);
+        Task<bool> DeleteEmployeeAsync(int id);
+
+        Task<List<EmployeeResponseDto>> GetEmployeesByName(string Name);
+        // Unified search filter for Employee fields except Id
+        Task<IEnumerable<EmployeeResponseDto>> SearchEmployeesAsync(string? name, string? departmentName, string? email, string? phone, decimal? salary);
     }
 }

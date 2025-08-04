@@ -1,19 +1,24 @@
 ﻿using CURDOPERATIONSLEARNINGS.Models.DTOs;
 using CURDOPERATIONSLEARNINGS.Models.Entities;
+using System.Threading.Tasks;
 
 namespace CURDOPERATIONSLEARNINGS.Repositories.RepoInterfaces
 {
     public interface IEmployeeRepo
     {
         // use IEnumerable for readonly instead of List
-        public IEnumerable<Employee> GetEmployees();
+        Task<IEnumerable<Employee>> GetEmployeesAsync();
 
-        public Employee? GetEmployeeById(int employeeId);
+        Task<Employee?> GetEmployeeByIdAsync(int employeeId);
 
-        public Employee? UpdateEmployee(Employee updateEmployee,int id);
+        Task<Employee?> UpdateEmployeeAsync(Employee updateEmployee, int id);
 
-        public Employee CreateEmployee(Employee addEmployee);
+        Task<Employee> CreateEmployeeAsync(Employee addEmployee);
 
-        public bool DeleteEmployeeById(int id);
+        Task<IEnumerable<Employee>> GetEmployeesByName(string employeeName);
+
+        Task<bool> DeleteEmployeeByIdAsync(int id);
+        // Unified search filter for Employee fields except Id
+        Task<IEnumerable<Employee>> SearchEmployeesAsync(string? name, string? departmentName, string? email, string? phone, decimal? salary);
     }
 }

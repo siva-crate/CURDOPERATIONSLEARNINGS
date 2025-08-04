@@ -1,8 +1,7 @@
-﻿using CURDOPERATIONSLEARNINGS.Data;
-using CURDOPERATIONSLEARNINGS.Models.DTOs;
-using CURDOPERATIONSLEARNINGS.Models.Entities;
+﻿using CURDOPERATIONSLEARNINGS.Models.DTOs;
 using CURDOPERATIONSLEARNINGS.Services.ServiceInterfaces;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
 namespace CURDOPERATIONSLEARNINGS.Controllers
 {
@@ -17,19 +16,43 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
             this._service=service;
         }
 
-        [HttpGet]
-        public ActionResult<IEnumerable<EmployeeResponseDto>> GetAllEmployees()
+        //[HttpGet]
+        //public async Task<ActionResult<IEnumerable<EmployeeResponseDto>>> GetAllEmployeesAsync()
+        //{
+        //    var employees = await _service.GetEmployeesAsync();
+        //    return Ok(employees);
+        //}
+
+        [HttpGet("search")]
+        public async Task<ActionResult<IEnumerable<EmployeeResponseDto>>> SearchEmployeesAsync(
+            [FromQuery] string? name,
+            [FromQuery] string? departmentName,
+            [FromQuery] string? email,
+            [FromQuery] string? phone,
+            [FromQuery] decimal? salary)
         {
-            var employees= _service.GetEmployees();
-            
+            var employees = await _service.SearchEmployeesAsync(name, departmentName, email, phone, salary);
             return Ok(employees);
         }
 
-        [HttpGet("{id:int")]
-        public ActionResult<EmployeeResponseDto> GetEmployeeById(int id)
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<EmployeeResponseDto>>> GetAllEmployeeesByNameAsync(string? Name)
         {
-            var employee=_service.GetEmployeeById(id);
+            
+            if (Name != null)
+            {
+                var emps = await _service.GetEmployeesByName(Name);
+                return Ok(emps);
 
+            }
+            var employees = await _service.GetEmployeesAsync();
+            return Ok(employees);
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<EmployeeResponseDto>> GetEmployeeByIdAsync([FromRoute] int id)
+        {
+            var employee = await _service.GetEmployeeByIdAsync(id);
             if (employee is null)
             {
                 return NotFound();
@@ -38,43 +61,32 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
         }
 
         [HttpPost]
-        public ActionResult<EmployeeResponseDto> AddEmployee([FromBody]  AddEmployeeDto addEmployeeDto)
+        public async Task<ActionResult<EmployeeResponseDto>> AddEmployeeAsync([FromBody] AddEmployeeDto addEmployeeDto)
         {
-            
-           var employee= _service.AddEmployee(addEmployeeDto);
-
-            return Ok(employee);
-
+            var employee = await _service.AddEmployeeAsync(addEmployeeDto);
+            return CreatedAtAction(nameof(GetEmployeeByIdAsync), new { id = employee.Id }, employee);
         }
 
-        [HttpPut("{id:int")]
-        public ActionResult<EmployeeResponseDto> updateEmployee([FromBody]  UpdateEmployeeDto updateEmployeeDto, int id)
+        [HttpPut("{id:int}")]
+        public async Task<ActionResult<EmployeeResponseDto>> UpdateEmployeeAsync([FromBody] UpdateEmployeeDto updateEmployeeDto, int id)
         {
-           
-            var employee = _service.UpdateEmployee(updateEmployeeDto,id);
-            if(employee is null)
+            var employee = await _service.UpdateEmployeeAsync(updateEmployeeDto, id);
+            if (employee is null)
             {
                 return NotFound();
             }
             return Ok(employee);
         }
 
-
-        [HttpDelete("{id:int")]
-        public IActionResult DeleteEmployee(int id)
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteEmployeeAsync(int id)
         {
-            var isDeleted =_service.DeleteEmployee(id);
-
+            var isDeleted = await _service.DeleteEmployeeAsync(id);
             if (isDeleted)
             {
                 return Ok();
             }
-            
             return NotFound();
         }
-
-
     }
-
-
 }
