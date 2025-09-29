@@ -7,13 +7,16 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class EmployeeController : Controller    
+    public class EmployeeController : ControllerBase
     {
         
         private readonly IEmployeeService _service;
+        private readonly ILogger<EmployeeController> _logger;
 
-        public EmployeeController(IEmployeeService service) {
+        public EmployeeController(IEmployeeService service, ILogger<EmployeeController> logger)
+        {
             this._service=service;
+            _logger=logger;
         }
 
         //[HttpGet]
@@ -24,6 +27,7 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
         //}
 
         [HttpGet("search")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<ActionResult<IEnumerable<EmployeeResponseDto>>> SearchEmployeesAsync(
             [FromQuery] string? name,
             [FromQuery] string? departmentName,
@@ -36,6 +40,7 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
         }
 
         [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<ActionResult<IEnumerable<EmployeeResponseDto>>> GetAllEmployeeesByNameAsync(string? Name)
         {
             
@@ -50,17 +55,22 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
         }
 
         [HttpGet("{id:int}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<ActionResult<EmployeeResponseDto>> GetEmployeeByIdAsync([FromRoute] int id)
         {
             var employee = await _service.GetEmployeeByIdAsync(id);
+            _logger.LogInformation("GetEmployeeByIdAsync Method is called");
             if (employee is null)
             {
+                _logger.LogWarning($"EMPLOYEE is not Found with Id : {id}");
                 return NotFound();
             }
+            _logger.LogInformation($"EMPLOYEE is Found with Id : {id}");
             return Ok(employee);
         }
 
         [HttpPost]
+        [ProducesResponseType(StatusCodes.Status201Created)]
         public async Task<ActionResult<EmployeeResponseDto>> AddEmployeeAsync([FromBody] AddEmployeeDto addEmployeeDto)
         {
             var employee = await _service.AddEmployeeAsync(addEmployeeDto);
@@ -68,6 +78,7 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
         }
 
         [HttpPut("{id:int}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<ActionResult<EmployeeResponseDto>> UpdateEmployeeAsync([FromBody] UpdateEmployeeDto updateEmployeeDto, int id)
         {
             var employee = await _service.UpdateEmployeeAsync(updateEmployeeDto, id);
@@ -79,6 +90,7 @@ namespace CURDOPERATIONSLEARNINGS.Controllers
         }
 
         [HttpDelete("{id:int}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> DeleteEmployeeAsync(int id)
         {
             var isDeleted = await _service.DeleteEmployeeAsync(id);

@@ -4,8 +4,27 @@ using CURDOPERATIONSLEARNINGS.Repositories.RepoInterfaces;
 using CURDOPERATIONSLEARNINGS.Services;
 using CURDOPERATIONSLEARNINGS.Services.ServiceInterfaces;
 using Microsoft.EntityFrameworkCore;
+using Serilog;
+using CURDOPERATIONSLEARNINGS.Controllers;
+
+//Configure in Program.cs
+
+//Log.Logger=new LoggerConfiguration()
+//    .MinimumLevel.Debug()
+//    .Enrich.FromLogContext()
+//    .WriteTo.Console()
+//    .WriteTo.File("logs/app-.log", rollingInterval: RollingInterval.Day)
+//    .CreateLogger();
+
+
 
 var builder = WebApplication.CreateBuilder(args);
+//builder.Host.UseSerilog();  // routes ILogger<T> calls to Serilog
+
+
+
+builder.Host.UseSerilog((ctx, cfg) => cfg.ReadFrom.Configuration(ctx.Configuration));
+
 
 // Add services to the container.
 
@@ -15,6 +34,10 @@ builder.Services.AddControllers();
 
 builder.Services.AddScoped<IEmployeeService,EmployeeService>();
 builder.Services.AddScoped<IEmployeeRepo, EmployeeRepository>();
+builder.Services.AddScoped<IStudentService, StudentService>();
+builder.Services.AddScoped<IStudentRepo, StudentRepository>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IUserRepo, UserRepository>();
 
 builder.Services.AddDbContext<EmployeeDbContext>(options => options.UseSqlServer(
     builder.Configuration.GetConnectionString("DefaultConnection"), sqlOptions =>
@@ -27,6 +50,7 @@ builder.Services.AddDbContext<EmployeeDbContext>(options => options.UseSqlServer
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(); // configurations
+
 
 
 var app = builder.Build();
@@ -46,6 +70,18 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+//app.MapEmployeeEndpoints();
 
 
-app.Run();
+try
+{
+    app.Run();
+}catch(Exception ex)
+{
+   // Log.Fatal(ex, "App terminated unexpectedly");
+}
+finally
+{
+   // Log.CloseAndFlush();
+}
+
